@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SimpleFeedback</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 20px;
+      background: #edf5f1;
+      color: #102b2c;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 560px;
+      margin: auto;
+      padding: clamp(24px, 6vw, 40px);
+      background: white;
+      border: 1px solid #c6d9d0;
+      border-radius: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    main > p { margin: 0 0 24px; color: #395956; }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 140px;
+      padding: 12px;
+      border: 1px solid #678781;
+      border-radius: 8px;
+      font: inherit;
+      resize: vertical;
+    }
+    button {
+      margin-top: 16px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #145c4b;
+      color: white;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #247866; outline-offset: 3px; }
+    #status { margin: 16px 0 0; }
+    #status:empty { margin: 0; }
+    #status.error { color: #a12626; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SimpleFeedback</h1>
+    <p>Tell us what worked well or what we could improve.</p>
+
+    <form id="feedback-form">
+      <label for="message">Your feedback</label>
+      <textarea id="message" name="message" rows="5" required></textarea>
+      <button type="submit">Send feedback</button>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+
+  <script>
+    // Add Caleb's full POST /feedback URL here when it is ready.
+    const feedbackUrl = '';
+
+    const form = document.querySelector('#feedback-form');
+    const messageField = document.querySelector('#message');
+    const submitButton = form.querySelector('button');
+    const status = document.querySelector('#status');
+
+    function showStatus(text, isError = false) {
+      status.textContent = text;
+      status.classList.toggle('error', isError);
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = messageField.value.trim();
+
+      if (!message) {
+        showStatus('Enter a message before sending.', true);
+        messageField.focus();
+        return;
+      }
+
+      if (!feedbackUrl) {
+        form.reset();
+        showStatus('Preview only. Your message passed validation.');
+        return;
+      }
+
+      submitButton.disabled = true;
+      messageField.readOnly = true;
+      showStatus('Sending feedback…');
+
+      try {
+        const response = await fetch(feedbackUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        if (response.status === 400) {
+          const result = await response.json().catch(() => ({}));
+          const error = typeof result?.error === 'string' && result.error;
+          showStatus(error || 'Check your message and try again.', true);
+          return;
+        }
+
+        if (response.status !== 201) {
+          throw new Error('Unexpected response');
+        }
+
+        form.reset();
+        showStatus('Thanks! Your feedback was submitted.');
+      } catch {
+        showStatus('We couldn’t confirm your submission. Your message is still here.', true);
+      } finally {
+        submitButton.disabled = false;
+        messageField.readOnly = false;
+      }
+    });
+  </script>
+</body>
+</html>
