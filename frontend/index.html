@@ -24,6 +24,17 @@
     h1 { margin: 0 0 8px; font-size: 2rem; }
     main > p { margin: 0 0 24px; color: #395956; }
     label { display: block; margin-bottom: 8px; font-weight: 650; }
+    #name, #category {
+      display: block;
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 12px;
+      border: 1px solid #678781;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+      font: inherit;
+    }
     textarea {
       display: block;
       width: 100%;
@@ -58,6 +69,16 @@
     <p>Tell us what worked well or what we could improve.</p>
 
     <form id="feedback-form">
+      <label for="name">Name (optional)</label>
+      <input id="name" name="name" type="text" autocomplete="name">
+
+      <label for="category">Category (required)</label>
+      <select id="category" name="category" required>
+        <option value="" selected disabled>Choose a category</option>
+        <option value="suggestion">Suggestion</option>
+        <option value="bug">Bug report</option>
+        <option value="other">Other</option>
+      </select>
       <label for="message">Your feedback</label>
       <textarea id="message" name="message" rows="5" required></textarea>
       <button type="submit">Send feedback</button>
@@ -81,6 +102,8 @@
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      const name = form.elements.namedItem('name').value.trim();
+      const category = form.elements.namedItem('category').value;
       const message = messageField.value.trim();
 
       if (!message) {
@@ -103,7 +126,7 @@
         const response = await fetch(feedbackUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message })
+          body: JSON.stringify({ name, category, message })
         });
 
         if (response.status === 400) {
