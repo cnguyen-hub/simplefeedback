@@ -1,11 +1,11 @@
-
+import os
 import json
 import boto3
 import uuid
 from datetime import datetime, timezone
 
 dynamodb = boto3.resource('dynamodb')
-table = dynamodb.Table('SimpleFeedback')
+table = dynamodb.Table(os.environ['TABLE_NAME'])
 
 
 def lambda_handler(event, context):
